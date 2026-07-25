@@ -17,10 +17,6 @@ DirectoryIndex index.html
   ExpiresByType image/svg+xml "access plus 30 days"
 </IfModule>
 
-<FilesMatch "^config(\.example)?\.php$">
-  Require all denied
-</FilesMatch>
-
 <FilesMatch "\.(?:css|js|svg)$">
   <IfModule mod_headers.c>
     Header set Cache-Control "public, max-age=604800"

@@ -14,7 +14,7 @@
 4. **A guided booking experience**  
    The CTA opens a dedicated four-step flow rather than showing a long form:
    - name;
-   - phone number and OTP;
+   - phone number and a six-digit code step;
    - total investment-value range;
    - qualification/result and scheduling.
 
@@ -33,9 +33,9 @@
 
 ## Brion implementation
 
-- Keeps the useful mechanics: focused hero, proof bar, clear process, repeated CTA, FAQs and a four-step verified funnel
+- Keeps the useful mechanics: focused hero, proof bar, clear process, repeated CTA, FAQs and a four-step demo funnel
 - Uses an original deep-navy, warm-paper and acid-lime visual system derived from Brion's existing navy identity
 - Uses only facts already visible on Brion's current website
 - Replaces product qualification with an enquiry-routing checklist
 - Makes the proprietary-capital limitation visible in the hero, booking flow, FAQ and footer
-- Uses a static frontend and small PHP endpoints so the same codebase can run on inexpensive shared hosting
+- Uses a completely static demo flow so it can run on GitHub Pages or inexpensive shared hosting without a backend

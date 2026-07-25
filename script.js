@@ -3,8 +3,6 @@
 
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-  const isPreview = ["localhost", "127.0.0.1", ""].includes(window.location.hostname) || window.location.protocol === "file:";
-
   const header = $("[data-header]");
   const menuButton = $("[data-menu-button]");
   const navigation = $("[data-nav]");
@@ -17,12 +15,11 @@
   const firstField = $('input[name="name"]', bookingForm);
   let currentStep = 1;
   let lastFocusedElement = null;
-  let resendTimerId = null;
-  let verified = false;
+  let codeStepComplete = false;
 
   const stepMeta = {
     1: ["About you", "25%"],
-    2: ["Verify number", "50%"],
+    2: ["Mobile number", "50%"],
     3: ["Capital range", "75%"],
     4: ["Your checklist", "100%"],
     success: ["Complete", "100%"]
@@ -72,20 +69,6 @@
     if (output) output.textContent = message;
   };
 
-  const postJson = async (url, payload) => {
-    const response = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest" },
-      credentials: "same-origin",
-      body: JSON.stringify(payload)
-    });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok || !data.ok) {
-      throw new Error(data.message || "Something went wrong. Please try again.");
-    }
-    return data;
-  };
-
   const setButtonLoading = (button, loading, label) => {
     if (!button) return;
     if (loading) {
@@ -118,14 +101,13 @@
 
   const resetBooking = () => {
     bookingForm.reset();
-    verified = false;
+    codeStepComplete = false;
     showStep(1);
     $("[data-phone-panel]").hidden = false;
-    $("[data-otp-panel]").hidden = true;
+    $("[data-code-panel]").hidden = true;
     $("[data-show-result]").disabled = true;
     $("[data-form-status]").textContent = "";
     $$("[data-error-for]", bookingForm).forEach((node) => { node.textContent = ""; });
-    if (resendTimerId) window.clearInterval(resendTimerId);
   };
 
   const openBooking = () => {
@@ -146,31 +128,11 @@
     window.setTimeout(resetBooking, 300);
   };
 
-  const startResendTimer = () => {
-    if (resendTimerId) window.clearInterval(resendTimerId);
-    const resendButton = $("[data-resend-otp]");
-    const timerOutput = $("[data-resend-timer]");
-    let remaining = 30;
-    resendButton.disabled = true;
-    resendButton.innerHTML = `Resend code in <span data-resend-timer>${remaining}</span>s`;
-    resendTimerId = window.setInterval(() => {
-      remaining -= 1;
-      const currentOutput = $("[data-resend-timer]");
-      if (currentOutput) currentOutput.textContent = remaining;
-      if (remaining <= 0) {
-        window.clearInterval(resendTimerId);
-        resendButton.disabled = false;
-        resendButton.textContent = "Resend OTP";
-      }
-    }, 1000);
-  };
-
-  const sendOtp = async () => {
-    const name = $('input[name="name"]', bookingForm).value.trim();
+  const showCodeStep = async () => {
     const phoneInput = $('input[name="phone"]', bookingForm);
     const phone = phoneInput.value.replace(/\D/g, "");
     const consent = $('input[name="consent"]', bookingForm).checked;
-    const button = $("[data-send-otp]");
+    const button = $("[data-show-code]");
     let valid = true;
 
     showError("phone");
@@ -186,87 +148,52 @@
     }
     if (!valid) return;
 
-    verified = false;
-    setButtonLoading(button, true, "Sending code…");
-    try {
-      if (!isPreview) {
-        await postJson("api/send-otp.php", { name, phone, consent: true });
-      }
-      $("[data-phone-display]").textContent = `+91 ${phone.slice(0, 5)} ${phone.slice(5)}`;
-      $("[data-phone-panel]").hidden = true;
-      $("[data-otp-panel]").hidden = false;
-      previewNote.hidden = !isPreview;
-      $('input[name="otp"]', bookingForm).focus();
-      startResendTimer();
-    } catch (error) {
-      showError("phone", error.message);
-    } finally {
-      setButtonLoading(button, false);
-    }
+    codeStepComplete = false;
+    setButtonLoading(button, true, "Opening demo step…");
+    await new Promise((resolve) => window.setTimeout(resolve, 250));
+    $("[data-phone-display]").textContent = `+91 ${phone.slice(0, 5)} ${phone.slice(5)}`;
+    $("[data-phone-panel]").hidden = true;
+    $("[data-code-panel]").hidden = false;
+    previewNote.hidden = false;
+    $('input[name="code"]', bookingForm).focus();
+    setButtonLoading(button, false);
   };
 
-  const verifyOtp = async () => {
-    const otp = $('input[name="otp"]', bookingForm).value.replace(/\D/g, "");
-    const phone = $('input[name="phone"]', bookingForm).value.replace(/\D/g, "");
-    const button = $("[data-verify-otp]");
-    showError("otp");
+  const continueFromCode = async () => {
+    const code = $('input[name="code"]', bookingForm).value.replace(/\D/g, "");
+    const button = $("[data-continue-code]");
+    showError("code");
 
-    if (!/^\d{4,6}$/.test(otp)) {
-      showError("otp", "Enter the OTP sent to your number.");
+    if (!/^\d{6}$/.test(code)) {
+      showError("code", "Enter any six-digit number to continue the demo.");
       return;
     }
 
-    setButtonLoading(button, true, "Verifying…");
-    try {
-      if (isPreview) {
-        await new Promise((resolve) => window.setTimeout(resolve, 450));
-        if (otp !== "123456") throw new Error("For this local preview, use 123456.");
-      } else {
-        await postJson("api/verify-otp.php", { phone, otp });
-      }
-      verified = true;
-      showStep(3);
-    } catch (error) {
-      showError("otp", error.message);
-    } finally {
-      setButtonLoading(button, false);
-    }
+    setButtonLoading(button, true, "Continuing…");
+    await new Promise((resolve) => window.setTimeout(resolve, 300));
+    codeStepComplete = true;
+    showStep(3);
+    setButtonLoading(button, false);
   };
 
-  const submitLead = async (event) => {
+  const completeDemo = async (event) => {
     event.preventDefault();
-    const submitButton = $("[data-submit-lead]");
+    const submitButton = $("[data-complete-demo]");
     const status = $("[data-form-status]");
     const name = $('input[name="name"]', bookingForm).value.trim();
-    const phone = $('input[name="phone"]', bookingForm).value.replace(/\D/g, "");
     const range = $('input[name="investmentRange"]:checked', bookingForm)?.value;
 
     status.textContent = "";
-    if (!verified || !range) {
-      status.textContent = "Please complete the verification steps first.";
+    if (!codeStepComplete || !range) {
+      status.textContent = "Please complete the demo steps first.";
       return;
     }
 
-    setButtonLoading(submitButton, true, "Submitting…");
-    try {
-      if (!isPreview) {
-        await postJson("api/submit-lead.php", {
-          name,
-          phone,
-          investmentRange: range,
-          consent: true,
-          source: window.location.href
-        });
-      } else {
-        await new Promise((resolve) => window.setTimeout(resolve, 650));
-      }
-      $("[data-success-name]").textContent = name.split(/\s+/)[0];
-      showStep("success");
-    } catch (error) {
-      status.textContent = error.message;
-    } finally {
-      setButtonLoading(submitButton, false);
-    }
+    setButtonLoading(submitButton, true, "Completing demo…");
+    await new Promise((resolve) => window.setTimeout(resolve, 650));
+    $("[data-success-name]").textContent = name.split(/\s+/)[0];
+    showStep("success");
+    setButtonLoading(submitButton, false);
   };
 
   $$("[data-open-booking]").forEach((button) => button.addEventListener("click", openBooking));
@@ -293,19 +220,18 @@
     event.target.value = event.target.value.replace(/\D/g, "").slice(0, 10);
   });
 
-  $('input[name="otp"]', bookingForm).addEventListener("input", (event) => {
+  $('input[name="code"]', bookingForm).addEventListener("input", (event) => {
     event.target.value = event.target.value.replace(/\D/g, "").slice(0, 6);
-    if (event.target.value.length === 6) showError("otp");
+    if (event.target.value.length === 6) showError("code");
   });
 
-  $("[data-send-otp]").addEventListener("click", sendOtp);
-  $("[data-verify-otp]").addEventListener("click", verifyOtp);
+  $("[data-show-code]").addEventListener("click", showCodeStep);
+  $("[data-continue-code]").addEventListener("click", continueFromCode);
   $("[data-edit-phone]").addEventListener("click", () => {
     $("[data-phone-panel]").hidden = false;
-    $("[data-otp-panel]").hidden = true;
+    $("[data-code-panel]").hidden = true;
     $('input[name="phone"]', bookingForm).focus();
   });
-  $("[data-resend-otp]").addEventListener("click", sendOtp);
 
   $$("[data-previous]", bookingForm).forEach((button) => {
     button.addEventListener("click", () => {
@@ -335,7 +261,7 @@
     showStep(4);
   });
 
-  bookingForm.addEventListener("submit", submitLead);
+  bookingForm.addEventListener("submit", completeDemo);
 
   booking.addEventListener("keydown", (event) => {
     if (event.key === "Escape") closeBooking();

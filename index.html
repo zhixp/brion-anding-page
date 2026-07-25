@@ -244,7 +244,7 @@
           <div class="conversation-copy">
             <p class="eyebrow eyebrow-light"><span></span>A focused first conversation</p>
             <h2>Twenty minutes.<br>Clear next steps.</h2>
-            <p>Tell us what you are exploring. We will use a short, verified enquiry to route the conversation appropriately.</p>
+            <p>Tell us what you are exploring. This demo uses a short guided enquiry to show how the conversation can be routed.</p>
             <button class="button button-accent" type="button" data-open-booking>
               Book an introductory call
               <span aria-hidden="true">↗</span>
@@ -304,7 +304,7 @@
                 <span class="accordion-icon" aria-hidden="true"></span>
               </button>
               <div class="accordion-panel" hidden>
-                <p>Your verified enquiry is sent to the Brion team. If the subject is within scope, the team will contact you on the number provided to agree on a suitable time.</p>
+                <p>In production, the enquiry can be connected to the Brion team’s email or CRM. This demo does not transmit or retain form data.</p>
               </div>
             </article>
           </div>
@@ -360,7 +360,7 @@
           <aside class="booking-aside">
             <div class="aside-signal">
               <span class="signal-pulse"></span>
-              <span>Private, verified enquiry</span>
+              <span>Guided enquiry preview</span>
             </div>
             <div data-aside-copy>
               <p class="aside-kicker">A focused first call</p>
@@ -395,9 +395,9 @@
             <div class="form-step" data-step="2">
               <button class="step-back" type="button" data-previous aria-label="Go back">← <span>Back</span></button>
               <div class="step-heading">
-                <p class="step-kicker">Secure your enquiry</p>
-                <h2>Verify your mobile number.</h2>
-                <p>We will send a one-time password. No passwords, no account creation.</p>
+                <p class="step-kicker">Demo code step</p>
+                <h2>Confirm your mobile number.</h2>
+                <p>No SMS is sent in this preview. Continue to see how the six-digit step works.</p>
               </div>
 
               <div data-phone-panel>
@@ -414,28 +414,27 @@
                   <span>I agree to be contacted about this enquiry and accept the data-use notice below.</span>
                 </label>
                 <small class="field-error" data-error-for="consent"></small>
-                <button class="button button-dark form-primary" type="button" data-send-otp>
-                  Send OTP <span aria-hidden="true">→</span>
+                <button class="button button-dark form-primary" type="button" data-show-code>
+                  Show code step <span aria-hidden="true">→</span>
                 </button>
               </div>
 
-              <div class="otp-panel" hidden data-otp-panel>
-                <p class="otp-sent">Code sent to <strong data-phone-display></strong> <button type="button" data-edit-phone>Edit</button></p>
+              <div class="code-panel" hidden data-code-panel>
+                <p class="code-step-label">Demo step for <strong data-phone-display></strong> <button type="button" data-edit-phone>Edit</button></p>
                 <label class="field">
-                  <span>6-digit OTP</span>
-                  <input class="otp-input" type="text" name="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••">
-                  <small class="field-error" data-error-for="otp"></small>
+                  <span>6-digit demo code</span>
+                  <input class="code-input" type="text" name="code" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="••••••">
+                  <small class="field-error" data-error-for="code"></small>
                 </label>
-                <button class="button button-dark form-primary" type="button" data-verify-otp>
-                  Verify &amp; continue <span aria-hidden="true">→</span>
+                <button class="button button-dark form-primary" type="button" data-continue-code>
+                  Continue <span aria-hidden="true">→</span>
                 </button>
-                <button class="resend-button" type="button" data-resend-otp disabled>Resend code in <span data-resend-timer>30</span>s</button>
-                <p class="preview-note" hidden data-preview-note>Local preview: use <strong>123456</strong></p>
+                <p class="preview-note" hidden data-preview-note>Enter <strong>any six-digit number</strong> to continue.</p>
               </div>
 
               <p class="data-note">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 2.9 8 7 9.5 4.1-1.5 7-5 7-9.5V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
-                Your details are used only to respond to this enquiry.
+                No data leaves this page in demo mode.
               </p>
             </div>
 
@@ -488,7 +487,7 @@
                 <p>Bring these three things to the call</p>
                 <ul data-result-list></ul>
               </div>
-              <button class="button button-dark form-primary" type="submit" data-submit-lead>
+              <button class="button button-dark form-primary" type="submit" data-complete-demo>
                 Request my call <span aria-hidden="true">↗</span>
               </button>
               <a class="whatsapp-link" href="https://wa.me/917718078098?text=Hello%20Brion%2C%20I%20would%20like%20to%20request%20an%20introductory%20call." target="_blank" rel="noopener">
@@ -502,9 +501,9 @@
               <div class="success-mark" aria-hidden="true">
                 <svg viewBox="0 0 48 48"><path d="m11 25 9 9 18-20"/></svg>
               </div>
-              <p class="step-kicker">Enquiry received</p>
+              <p class="step-kicker">Demo complete</p>
               <h2>Thank you, <span data-success-name></span>.</h2>
-              <p>Your verified enquiry has been recorded. The Brion team will contact you if the subject is within scope.</p>
+              <p>This preview demonstrates the full enquiry journey. No information was transmitted or stored.</p>
               <div class="success-contact">
                 <span>Need to speak sooner?</span>
                 <a href="tel:+917718078098">+91 77180 78098</a>
